@@ -24,7 +24,7 @@ gRNA_mat <- data_example$gRNA
 Let's take a brief look at the gene expression data and gRNA data respectively.
 ```{r, cols.print=8}
 print(gene_expression[1:5, 1:5])
-print(gRNA_mat)
+print(gRNA_mat[1:5, 1:5])
 ```
 
 # 3.Run Canon
