@@ -1,11 +1,55 @@
 ---
-title: "Home"
+title: "Canon Tutorial"
+author: "Peijun Wu"
 site: workflowr::wflow_site
 output:
   workflowr::wflow_html:
-    toc: false
+    toc: true
+    df_print: paged
 editor_options:
   chunk_output_type: console
 ---
 
-Welcome to my research website.
+# 1.Introduction
+In this tutorial, we illustrate the use of Canon through one subset sc-CRISPR dataset which can be downloaded here: [KRAS cancer data](https://drive.google.com/file/d/1N39S-hK2TOj63zrH7ov2CQryFDGRYAX9/view?usp=drive_link)
+ 
+# 2.Load data
+In this step, we load the data into the environment
+```{r}
+load("~/Projects/MR_perturbation/tutorial_example_data.rds")
+gene_expression <- data_example$gene_expression
+gRNA_mat <- data_example$gRNA
+```
+
+Let's take a brief look at the gene expression data and gRNA data respectively.
+```{r, cols.print=8}
+print(gene_expression[1:5, 1:5])
+print(gRNA_mat)
+```
+
+# 3.Run Canon
+The core function of Canon is `run_Canon`. For a detailed description of all the input parameters and output values, please refer to its documentation by typing `?run_Canon` in R. Canon is able to model an initial set of candidate gRNAs and perform automated instrument selection to identify suitable gRNAs to serve as instrumental variables. Additionally, Canon relies on a scalable sampling-based inference algorithm to identify genes that are potentially causally influenced by perturbed target genes across diverse sc-CRISPR platforms.
+
+We use gene PLAU as an example to illustrate the usage of Canon
+```{r, warning=FALSE, results='hold'}
+library(Canon)
+xin <- scale(as.matrix(gene_expression["KRAS", ]))
+yin <- scale(as.matrix(gene_expression["PLAU", ]))
+zin <- scale(gRNA_mat)
+
+## The prior information can be adjusted based on the experience
+cond <- try(result <- run_Canon(x_expression = xin, y_expression = yin, gRNA = zin, 
+                                      Gibbsnumber = 1000, pi_beta_shape = 0.7, pi_beta_scale = 0.7,
+                                      a_beta = 21, b_beta = 0.01, pi_eta_shape = 1, pi_eta_scale = 1,
+                                      off_target = T))
+
+```
+
+# 4.Results
+```{r}
+## Causal effect estimate
+print(result$causal_effect)
+## Causal effect pvalue
+print(result$causal_pvalue)
+```
+
