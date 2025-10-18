@@ -1,7 +1,7 @@
-name: "Canon-analysis"
+name: Canon-analysis
 output_dir: ../docs
 navbar:
-  title: "Canon-analysis"
+  title: Canon-analysis
   left:
   - text: Home
     href: index.html
@@ -9,6 +9,10 @@ navbar:
     href: about.html
   - text: License
     href: license.html
+  right:
+  - icon: fab fa-github
+    text: Source code
+    href: https://github.com/pekjoonwu//Canon-analysis
 output:
   workflowr::wflow_html:
     toc: yes
